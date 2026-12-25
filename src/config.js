@@ -9,7 +9,7 @@
       title: "꼬룡이 큐브 팝 3D",
       titleEn: "Kkoryong Cube Pop 3D",
       studio: "ORCA LAB",
-      version: "4.1.0",
+      version: "4.2.0",
       defaultLang: "ko",
       adsEnabled: false,
     },
@@ -118,25 +118,37 @@
       },
     },
 
-    // 코어 컨베이어 & 슬롯 밸런스 (전부 config 노출)
+    // 코어 컨베이어 & 슬롯 밸런스 (V4.2.0 쫀쫀한 페이스 · 빈 시간 제거 — 전부 config 제어!)
     gameplay: {
       conveyorMaxCapacity: 5,       // 컨베이어 동시 탑승 최대 수
-      conveyorSpeed: 10.6,          // 월드 유닛/초 (타겟 구간 기본 속도)
-      conveyorFastPassMult: 2.15,   // 맞출 블록 없는 빈 구간 고속 패스 배속!
-      conveyorFastPassLookAhead: 1.55, // 앞쪽 타겟 감지 여유 거리 (월드 유닛)
-      conveyorFastPassAccel: 16.0,  // 기본속도↔고속패스 부드러운 가감속 비율
-      minPodSpacing: 2.35,          // 컨베이어 위 포드 간 최소 안전 간격
-      fireCooldownSec: 0.085,       // 빠른 톡톡톡 ASMR 연사 속도!
-      projectileSpeed: 42.0,        // 고속 탄환
+      conveyorSpeed: 15.6,          // ★ 월드 유닛/초 (타겟 구간 기본 속도 대폭 상향!)
+      earlyStageBoostMaxStage: 5,   // ★ Lv.1~5 초반 스테이지 첫인상 쫀쫀 가속 구간
+      earlyStageSpeedMult: 1.24,    // ★ Lv.1~5 추가 속도 배율 (15.6 × 1.24 ≈ 19.3!)
+      podEntrySec: 0.10,            // 탑승 착지 대기시간 단축 (0.22 → 0.10초 즉시 가동!)
+      conveyorFastPassMult: 3.15,   // ★ 맞출 블록 없는 빈 구간 초고속 패스 배속 (멍 때림 0!)
+      conveyorFastPassLookAhead: 0.95, // 앞쪽 타겟 감지 거리 (직전까지 터보 유지!)
+      conveyorFastPassAccel: 28.0,  // 기본속도↔고속패스 즉각 가감속 비율
+      minPodSpacing: 1.75,          // 컨베이어 위 포드 간 쫀쫀한 간격
+      fireCooldownSec: 0.036,       // ★ "타다다닥!" 연사 발사 간격 (블록 건너뜀 0!)
+      projectileSpeed: 62.0,        // ★ 초고속 탄환 (쏘자마자 즉시 퍽!)
       baseWaitingSlots: 5,          // 기본 대기 슬롯 5칸
       maxWaitingSlots: 6,           // +1 슬롯 부스터 사용 시 6칸
       queueLanes: 4,                // 하단 대기열 4열
-      comboWindowSec: 0.85,         // 연속 명중 음계 상승 유지 시간
-      idleHintEmptyBeltSec: 0.90,   // 벨트가 비었을 때 유도 대기(초) — Lv.1~3만 자동 표시
-      idleHintBusyBeltSec: 3.20,    // 운행 중 손가락 멈춤 유도 대기(초)
+      comboWindowSec: 0.95,         // 연속 명중 음계 상승 유지 시간
+      idleHintEmptyBeltSec: 0.55,   // 벨트가 비었을 때 유도 대기(초)
+      idleHintBusyBeltSec: 2.20,    // 운행 중 손가락 멈춤 유도 대기(초)
+      autoBoardEnabled: true,       // ★ 벨트가 비면 매칭되는 다음 조각 자동 탑승!
+      autoBoardDelaySec: 0.68,      // ★ 벨트 빈 후 자동 탑승 대기 간격(초)
+      autoBoardRequireFirstTapOnLv1: true, // Lv.1 첫 1탭 튜토는 유저가 직접 누르도록 보호!
       spoilerFreeFromStage: 4,      // Lv.4부터 정답 칩(🎯발사/🔒안쪽) 제거 → 진짜 두뇌 퍼즐!
-      clearCoinBase: 45,
-      clearCoinPerStage: 10,
+      // 진행 체감 & 실시간 골드 보상 (깰 때마다 쑥쑥 차는 느낌!)
+      progressCurveGamma: 0.78,     // 진행 바 시각화 커브 (<1.0: 초반·콤보마다 쑥쑥 오르는 체감!)
+      perBlockCoin: 1,              // 블록 1개 파괴할 때마다 즉시 +1🪙 적립!
+      comboCoinThreshold: 3,        // 3연쇄 이상부터 추가 콤보 보너스 골드!
+      comboBonusCoinStep: 2,        // 3연쇄+ 매 타격 추가 +2🪙 (6연쇄+ +4🪙)
+      lineClearBonusCoins: 15,      // 1줄 클리어 즉시 +15🪙 보너스!
+      clearCoinBase: 65,
+      clearCoinPerStage: 15,
       startCoins: 150,
     },
 
@@ -246,18 +258,18 @@
     // =========================================================================
     juice: {
       // 1. 매 타격 쾌감 (블록 1개마다 작은 펀치 스쿼시 + 그 색 파편 2~3개 + 짧은 "퍽" & 피치 상승)
-      fireCooldownSec: 0.072,       // "따-다-닥!" 경쾌한 연사 간격
-      hitSquashSec: 0.066,          // 블록 1개 맞을 때마다 확실히 보이는 작은 펀치 스쿼시(초)
-      hitPopSec: 0.056,             // 스쿼시 직후 팡! 터지는 시간(초)
-      hitSquashScaleXZ: 1.32,       // 타격 시 가로 찌그러짐 펀치 배율
-      hitSquashScaleY: 0.42,        // 타격 시 세로 납작 펀치 배율
-      hitFlashMix: 0.36,            // 과노출 방지: 0~1 사이 절제된 컬러 틴트 (화면 허옇게 뜸 금지!)
+      fireCooldownSec: 0.036,       // ★ "타다다닥!" 연사 간격 (config 동기화!)
+      hitSquashSec: 0.056,          // 블록 1개 맞을 때마다 확실히 보이는 작은 펀치 스쿼시(초)
+      hitPopSec: 0.048,             // 스쿼시 직후 팡! 터지는 시간(초)
+      hitSquashScaleXZ: 1.38,       // 타격 시 가로 찌그러짐 펀치 배율
+      hitSquashScaleY: 0.36,        // 타격 시 세로 납작 펀치 배율
+      hitFlashMix: 0.28,            // 과노출 방지: 절제된 틴트 (화면 허옇게 뜸 100% 금지!)
       hitSparkCount: 3,             // 블록 맞을 때 그 색 파편 2~3개 톡!
-      shatterCount: 5,              // 블록 깨질 때 흩어지는 3D 색 파편 수
-      shatterSpeed: 3.5,            // 파편 확산 속도
-      hitPitchStep: 0.048,          // 연속 타격 시 "퍽" 피치 상승 폭 (따-다-닥 리듬감)
-      hitMaxPitchSteps: 10,         // 피치 상승 최대 단계 (과하게 날카로워지지 않도록 제한)
-      hitMinGapMs: 14,              // 빠른 연사에서도 매 타격음이 씹히지 않는 최소 간격(ms)
+      shatterCount: 3,              // 블록 깨질 때 그 색 파편 3개 톡!
+      shatterSpeed: 3.9,            // 파편 확산 속도
+      hitPitchStep: 0.052,          // 연속 타격 시 "퍽" 피치 상승 폭 (따-다-닥 리듬감)
+      hitMaxPitchSteps: 11,         // 피치 상승 최대 단계
+      hitMinGapMs: 20,              // 빠른 연사에서도 매 타격음("퍽")이 씹히지 않는 최소 간격(ms)
       popStarChance: 0.55,          // 파괴 시 황금 별/코인 톡 튀어오를 확률 (콤보 시 추가 가산)
       popStarHeight: 2.35,          // 별/코인 튀어오르는 높이
       popStarDur: 0.62,             // 별/코인 체공 시간(초)
@@ -313,13 +325,13 @@
       hapticHitMs: 7,               // 블록 깨질 때 버블랩 미세 진동(ms)
       hapticLineClearMs: 22,        // 라인 클리어 묵직한 진동(ms)
       hapticVictoryPattern: [18, 45, 28, 45, 42],
-      maxSimultaneousPops: 4,       // 동시 발음 제한(Voice Cap) → 빠른 연사에도 귀가 안 피곤!
+      maxSimultaneousPops: 5,       // 빠른 "타다다닥" 연사에도 씹히지 않고 귀 안 피곤한 Voice Cap!
       sfxVolumes: {
         launch: 0.34,
         boarding: 0.32,
         shoot: 0.0,       // V3.0.0: 발사 잡음 제거! 맑은 블록 팝 1타에 집중!
         impact: 0.0,      // V3.0.0: 3중 겹침 소음 제거! (얼음 크랙/파괴 1타만 명료하게!)
-        pop: 0.56,        // 초청량 1타 드라이 ASMR 팝 (콤보별 부드러운 음계 상승)
+        pop: 0.62,        // ★ 블록 1개마다 선명한 짧은 "퍽" (콤보별 부드러운 음계 상승)
         iceCrack: 0.58,   // 🧊 얼음 갑옷 파삭! 깨짐음
         keyUnlock: 0.66,  // 🔑 열쇠 자물쇠 해금 챠임
         lineBoom: 0.52,   // 라인 클리어 묵직한 울림 (집중 안 깨는 절제된 레벨)

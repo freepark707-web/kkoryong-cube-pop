@@ -20,7 +20,36 @@
       this.coins = cfg.gameplay.startCoins || 150;
       this.unlockedStage = 1;
       this.bestStages = {};
+      this.gameplayActive = false;
       this.loadStage(1);
+    }
+
+    setGameplayActive(active) {
+      this.gameplayActive = !!active;
+    }
+
+    getEffectiveConveyorSpeed() {
+      const gp = this.cfg.gameplay || {};
+      const gCfg = this.cfg.gimmicks || {};
+      const base = gp.conveyorSpeed || 15.6;
+      const earlyMax = gp.earlyStageBoostMaxStage != null ? gp.earlyStageBoostMaxStage : 5;
+      const earlyMult = this.state && this.state.stageId <= earlyMax
+        ? (gp.earlyStageSpeedMult != null ? gp.earlyStageSpeedMult : 1.24)
+        : 1.0;
+      const beltMult = this.state && this.state.beltMode === "fast"
+        ? (gCfg.beltFastSpeedMult || 1.48)
+        : 1.0;
+      return base * earlyMult * beltMult;
+    }
+
+    computeDisplayProgressPct() {
+      if (!this.state || this.state.totalPixels <= 0) return 0;
+      if (this.state.clearedPixels <= 0) return 0;
+      if (this.state.clearedPixels >= this.state.totalPixels) return 100;
+      const gp = this.cfg.gameplay || {};
+      const gamma = gp.progressCurveGamma != null ? gp.progressCurveGamma : 0.78;
+      const raw = this.state.clearedPixels / this.state.totalPixels;
+      return Math.min(99, Math.max(1, Math.round(Math.pow(raw, gamma) * 100)));
     }
 
     _emit(name, ...args) {
@@ -163,6 +192,10 @@
         shotsFired: 0,
         launchesCount: 0,
         idleSec: 0,
+        emptyBeltSec: 0,
+        autoBoardCount: 0,
+        stageCoinsEarned: 0,
+        displayProgressPct: 0,
         idleHint: null,
         lastRefilledLane: -1,
         fastPassTicks: 0,
@@ -335,6 +368,8 @@
     }
 
     _spawnPodOnConveyor(unit, extraDelaySec = 0) {
+      const gp = this.cfg.gameplay || {};
+      const baseEntry = gp.podEntrySec != null ? gp.podEntrySec : 0.10;
       const pos = this.sampleTrack(0.15);
       const pod = {
         id: this.nextEntityId++,
@@ -348,12 +383,12 @@
         z: pos.z,
         entryX: pos.x,
         entryZ: pos.z,
-        entryTimer: 0.22 + extraDelaySec,
-        entryDur: 0.22 + extraDelaySec,
+        entryTimer: baseEntry + extraDelaySec,
+        entryDur: baseEntry + extraDelaySec,
         justLanded: false,
         edge: pos.edge,
         aimAngle: Math.atan2(pos.aimX, pos.aimZ),
-        fireCooldown: 0.06,
+        fireCooldown: 0.02,
         recoil: 0,
         bounce: 1.0,
         firingGlowTimer: 0,
@@ -362,9 +397,11 @@
         isFastPass: false,
         lapDone: false,
       };
+      this.gameplayActive = true;
       this.state.conveyorPods.push(pod);
       this.state.launchesCount += 1;
       this.state.idleSec = 0;
+      this.state.emptyBeltSec = 0;
       this.state.idleHint = null;
       this._emit("onSound", "launch");
       this._emit("onVfx", "launch_ring", { x: pos.x, z: pos.z, color: this.cfg.colors[unit.color].hex });
@@ -1096,6 +1133,13 @@
       }
 
       if (triggered) {
+        const gp = this.cfg.gameplay || {};
+        const lcBonus = gp.lineClearBonusCoins != null ? gp.lineClearBonusCoins : 15;
+        if (lcBonus > 0) {
+          this.coins += lcBonus;
+          this.state.coins = this.coins;
+          this.state.stageCoinsEarned = (this.state.stageCoinsEarned || 0) + lcBonus;
+        }
         this._emit("onSound", "line_clear");
         if (j.lineClearSlowSec > 0 && this.state.clearedPixels < this.state.totalPixels) {
           this.state.slowMoTimer = Math.max(this.state.slowMoTimer, j.lineClearSlowSec);
@@ -1124,7 +1168,23 @@
       this.state.clearedPixels += 1;
       this.state.comboCount = Math.min(30, this.state.comboCount + 1);
       if (this.state.comboCount > this.state.maxCombo) this.state.maxCombo = this.state.comboCount;
-      this.state.comboTimer = this.cfg.gameplay.comboWindowSec || 0.85;
+      this.state.comboTimer = this.cfg.gameplay.comboWindowSec || 0.95;
+
+      // V4.2.0 Real-time Progression Feel: instant per-block + combo bonus coins & surged progress %!
+      const gpProg = this.cfg.gameplay || {};
+      const baseCoin = gpProg.perBlockCoin != null ? gpProg.perBlockCoin : 1;
+      const comboThr = gpProg.comboCoinThreshold != null ? gpProg.comboCoinThreshold : 3;
+      const comboStep = gpProg.comboBonusCoinStep != null ? gpProg.comboBonusCoinStep : 2;
+      const comboExtra = this.state.comboCount >= comboThr
+        ? comboStep * (this.state.comboCount >= comboThr * 2 ? 2 : 1)
+        : 0;
+      const earnedNow = baseCoin + comboExtra;
+      if (earnedNow > 0) {
+        this.coins += earnedNow;
+        this.state.coins = this.coins;
+        this.state.stageCoinsEarned = (this.state.stageCoinsEarned || 0) + earnedNow;
+      }
+      this.state.displayProgressPct = this.computeDisplayProgressPct();
 
       const cCfg = this.cfg.colors[px.color];
       this._emit("onSound", wasBoss ? "special_blast" : "pop", this.state.comboCount - 1);
@@ -1277,13 +1337,12 @@
         }
       }
 
-      // 2. Update Conveyor Pods (Supports ⚡Fast Belt, 🔄Reverse Belt, 🎨Color Filter, Fast-Pass!)
+      // 2. Update Conveyor Pods (V4.2.0 Snappy Pace + Lv.1~5 Early Boost + 3.15x Empty-Stretch Fast-Pass!)
       const gp = this.cfg.gameplay || {};
-      const beltSpeedMult = this.state.beltMode === "fast" ? (gCfg.beltFastSpeedMult || 1.48) : 1.0;
-      const spd = (gp.conveyorSpeed || 10.6) * beltSpeedMult;
-      const fastMult = gp.conveyorFastPassMult != null ? gp.conveyorFastPassMult : 2.15;
-      const fastAccel = gp.conveyorFastPassAccel != null ? gp.conveyorFastPassAccel : 16.0;
-      const minSp = gp.minPodSpacing || 2.35;
+      const spd = this.getEffectiveConveyorSpeed();
+      const fastMult = gp.conveyorFastPassMult != null ? gp.conveyorFastPassMult : 3.15;
+      const fastAccel = gp.conveyorFastPassAccel != null ? gp.conveyorFastPassAccel : 28.0;
+      const minSp = gp.minPodSpacing || 1.75;
       const perim = this.board.perimeter;
 
       for (let i = this.state.conveyorPods.length - 1; i >= 0; i--) {
@@ -1357,11 +1416,55 @@
         }
       }
 
-      // 3. Idle Tap Hint
+      // 3. Zero-Dead-Time Auto-Boarding (when belt is empty & a matching dragon is ready!) + Idle Tap Hint
+      if (this.state.conveyorPods.length === 0 && this.state.clearedPixels < this.state.totalPixels) {
+        this.state.emptyBeltSec = (this.state.emptyBeltSec || 0) + rawStep;
+        const canAutoNow =
+          gp.autoBoardEnabled !== false &&
+          this.gameplayActive &&
+          (!gp.autoBoardRequireFirstTapOnLv1 || this.state.stageId > 1 || this.state.launchesCount >= 1);
+        const autoDelay = gp.autoBoardDelaySec != null ? gp.autoBoardDelaySec : 0.68;
+        if (canAutoNow && this.state.emptyBeltSec >= autoDelay && this.canLaunchToConveyor().ok) {
+          const exposed = this.getExposedColors();
+          const filterColor = this.state.beltMode === "color_filter" ? this.state.beltAllowedColor : null;
+          const bossExposed = this.state.pixels.some((p) => p.alive && p.exposed && p.gimmick === "boss");
+          const canShootNow = (col) => (bossExposed || exposed.has(col)) && (!filterColor || col === filterColor);
+
+          let autoRes = null;
+          // Priority 1: Waiting slot dragon that can shoot immediately!
+          for (let si = 0; si < this.state.waitingSlots.length; si++) {
+            const u = this.state.waitingSlots[si];
+            if (u && canShootNow(u.color)) {
+              autoRes = this.launchFromWaitingSlot(si);
+              break;
+            }
+          }
+          // Priority 2: Front queue lane dragon that can shoot immediately!
+          if (!autoRes) {
+            for (let li = 0; li < this.state.lanes.length; li++) {
+              const u = this.state.lanes[li][0];
+              if (!u || !canShootNow(u.color)) continue;
+              const lk = this.findLinkedPartner(li);
+              if (lk.linked && !lk.ready) continue;
+              autoRes = this.launchFromLane(li);
+              break;
+            }
+          }
+          if (autoRes && autoRes.ok) {
+            this.state.autoBoardCount = (this.state.autoBoardCount || 0) + 1;
+            this.state.emptyBeltSec = 0;
+            this._emit("onAutoBoard", autoRes.pod);
+            changed = true;
+          }
+        }
+      } else {
+        this.state.emptyBeltSec = 0;
+      }
+
       this.state.idleSec += rawStep;
       const hintDelay = this.state.conveyorPods.length === 0
-        ? (gp.idleHintEmptyBeltSec != null ? gp.idleHintEmptyBeltSec : 0.90)
-        : (gp.idleHintBusyBeltSec != null ? gp.idleHintBusyBeltSec : 3.20);
+        ? (gp.idleHintEmptyBeltSec != null ? gp.idleHintEmptyBeltSec : 0.55)
+        : (gp.idleHintBusyBeltSec != null ? gp.idleHintBusyBeltSec : 2.20);
       const prevHint = this.state.idleHint;
       const nextHint = this.state.idleSec >= hintDelay ? this.getBestLaunchSuggestion() : null;
       const hintChanged =

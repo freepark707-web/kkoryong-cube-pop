@@ -249,11 +249,11 @@
     playPixelPop(comboStep = 0) {
       if (!this._canPlaySfx()) return;
       const ms = performance.now();
-      const minGap = this.juiceCfg.hitMinGapMs != null ? this.juiceCfg.hitMinGapMs : 28;
-      if (ms - this.lastPopMs < Math.max(26, minGap)) return;
+      const minGap = this.juiceCfg.hitMinGapMs != null ? this.juiceCfg.hitMinGapMs : 20;
+      if (ms - this.lastPopMs < Math.max(16, minGap)) return;
       this.lastPopMs = ms;
 
-      const v = this._vol("pop", 0.56);
+      const v = this._vol("pop", 0.62);
       const idx = Math.min(ASMR_POP_RATES.length - 1, Math.max(0, comboStep));
       const rate = ASMR_POP_RATES[idx];
       this._haptic(this.juiceCfg.hapticHitMs != null ? this.juiceCfg.hapticHitMs : 7);

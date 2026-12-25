@@ -1721,11 +1721,14 @@
       const j = this.cfg.juice || {};
       this.time += step;
 
-      // 1. Animate Conveyor Belt Chevrons & Corner Rollers (supports ⚡Fast, 🔄Reverse, 🎨Color Filter!)
+      // 1. Animate Conveyor Belt Chevrons & Corner Rollers (synced with V4.2.0 Early-Stage + Fast Belt speed!)
+      const gp = this.cfg.gameplay || {};
       const gCfg = this.cfg.gimmicks || {};
       const bMode = (state && state.beltMode) || "normal";
-      const beltMult = bMode === "fast" ? (gCfg.beltFastSpeedMult || 1.48) : 1.0;
-      const beltScroll = step * (this.cfg.gameplay.conveyorSpeed || 10.6) * beltMult * 0.24;
+      const earlyMax = gp.earlyStageBoostMaxStage != null ? gp.earlyStageBoostMaxStage : 5;
+      const earlyMult = state && state.stageId <= earlyMax ? (gp.earlyStageSpeedMult || 1.24) : 1.0;
+      const beltMult = (bMode === "fast" ? (gCfg.beltFastSpeedMult || 1.48) : 1.0) * earlyMult;
+      const beltScroll = step * (gp.conveyorSpeed || 15.6) * beltMult * 0.24;
       for (const cm of this.conveyorMats) {
         if (cm.axis === "u") cm.tex.offset.x += beltScroll * cm.sign;
         else cm.tex.offset.y += beltScroll * cm.sign;

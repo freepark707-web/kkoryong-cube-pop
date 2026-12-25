@@ -1,9 +1,11 @@
-# 꼬룡이 픽셀 플로우 3D (Kkoryong Pixel Flow 3D) — HANDOFF (V4.0.0)
+# 꼬룡이 큐브 팝 3D (Kkoryong Cube Pop 3D — ORCA LAB) — HANDOFF (V4.2.0)
 
 ## 현재 상태 (2026-12-25)
-- **버전**: `V4.0.0` (7단계 100스테이지 커리큘럼 완성 + 실사 테이블탑 디오라마 + 집중형 BGM/1타 ASMR)
+- **버전**: `V4.2.0` (쫀쫀한 페이스 + 빈 시간 제거 + 실시간 골드/진행 체감 + 매 타격 Juice + ORCA LAB 공식 로고 + 노광고 무료)
+- **영구 라이브 주소 (GitHub Pages)**: `https://freepark707-web.github.io/kkoryong-cube-pop/`
+- **GitHub 저장소**: `https://github.com/freepark707-web/kkoryong-cube-pop`
 - **로컬 서버**: `http://127.0.0.1:8899/index.html`
-- **최신 백업**: `_backups/pre_v4_0_0_7tier_100stages_20261224/`
+- **최신 백업**: `_backups/pre_v4_2_0_pace_auto_juice_20261225/`
 
 ## V4.0.0 7단계 100스테이지 커리큘럼 (전부 `src/config.js` 설정 제어)
 1. **1~15판 (기본)**: 기믹 0개 · 색 2~3개만 · 모양 변화(`도넛(1~3) → 사각(4~7) → 별(8~11) → 하트(12~15)`)

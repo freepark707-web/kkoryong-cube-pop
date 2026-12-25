@@ -66,6 +66,9 @@
       audio.unlock();
       audio.playLaunch();
       brandSplash.classList.add("hidden");
+      if (engine && typeof engine.setGameplayActive === "function") {
+        engine.setGameplayActive(true);
+      }
     });
   }
 
@@ -93,6 +96,8 @@
   let lineBannerTimer = null;
   let victoryModalTimer = null;
   let lastRenderedCombo = 0;
+  let lastRenderedPct = -1;
+  let lastRenderedCoins = -1;
   let hoveredLaneColor = null;
   function showToast(txt) {
     if (!toastMsg) return;
@@ -261,13 +266,28 @@
   function refreshUI() {
     if (!engine || !engine.state) return;
     const s = engine.state;
-    const pct = s.totalPixels > 0 ? Math.round((s.clearedPixels / s.totalPixels) * 100) : 0;
+    const pct = s.displayProgressPct != null
+      ? s.displayProgressPct
+      : (s.totalPixels > 0 ? Math.round((s.clearedPixels / s.totalPixels) * 100) : 0);
 
     hudStageIcon.textContent = s.stageIcon;
     hudStageName.textContent = `Lv.${s.stageId} ${s.stageName}`;
     hudProgressFill.style.width = `${pct}%`;
     hudProgressText.textContent = `${pct}%`;
+    if (pct > lastRenderedPct && lastRenderedPct >= 0) {
+      hudProgressFill.classList.remove("bar-surge");
+      void hudProgressFill.offsetWidth;
+      hudProgressFill.classList.add("bar-surge");
+    }
+    lastRenderedPct = pct;
+
     hudCoins.textContent = String(s.coins);
+    if (s.coins > lastRenderedCoins && lastRenderedCoins >= 0 && hudCoins.parentElement) {
+      hudCoins.parentElement.classList.remove("coin-tick");
+      void hudCoins.parentElement.offsetWidth;
+      hudCoins.parentElement.classList.add("coin-tick");
+    }
+    lastRenderedCoins = s.coins;
 
     if (hudBeltLoad && beltPill) {
       const maxCap = cfg.gameplay.conveyorMaxCapacity || 5;

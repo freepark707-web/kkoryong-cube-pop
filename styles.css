@@ -1187,3 +1187,21 @@ html, body {
   padding: 14px 16px;
   box-shadow: 0 8px 20px rgba(22, 163, 74, 0.38);
 }
+
+/* ---------------- V4.2.0 Snappy Progress Surge & Live Coin Tick ---------------- */
+#hud-progress-fill.bar-surge {
+  animation: barSurgePop 0.24s ease-out;
+}
+@keyframes barSurgePop {
+  0%   { filter: brightness(1.0); transform: scaleY(1); }
+  45%  { filter: brightness(1.32); transform: scaleY(1.25); }
+  100% { filter: brightness(1.0); transform: scaleY(1); }
+}
+.coin-pill.coin-tick {
+  animation: coinTickPop 0.22s ease-out;
+}
+@keyframes coinTickPop {
+  0%   { transform: scale(1); }
+  45%  { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}

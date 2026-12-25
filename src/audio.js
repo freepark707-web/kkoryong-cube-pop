@@ -46,7 +46,9 @@
       this.lastPopMs = 0;
       this.lastImpactMs = 0;
       this.lastShootMs = 0;
+      this.lastRevealMs = 0;
       this.lastHapticMs = 0;
+      this.dangerLevel = 0;
     }
 
     _vol(key, fallback) {
@@ -225,14 +227,42 @@
       this._playBuffer("boarding_chime", v, 1.0);
     }
 
+    setDangerLevel(level = 0) {
+      const next = level >= 5 ? 5 : level >= 4 ? 4 : 0;
+      if (this.dangerLevel === next) return;
+      this.dangerLevel = next;
+      if (!this.ctx || !this.bgmSource || !this.bgmPlaying) return;
+      const r4 = this.audioCfg.bgmDangerRate4 != null ? this.audioCfg.bgmDangerRate4 : 1.06;
+      const r5 = this.audioCfg.bgmDangerRate5 != null ? this.audioCfg.bgmDangerRate5 : 1.12;
+      const targetRate = next === 5 ? r5 : next === 4 ? r4 : 1.0;
+      try {
+        const now = this.ctx.currentTime;
+        this.bgmSource.playbackRate.cancelScheduledValues(now);
+        this.bgmSource.playbackRate.setValueAtTime(this.bgmSource.playbackRate.value, now);
+        this.bgmSource.playbackRate.linearRampToValueAtTime(targetRate, now + 0.35);
+      } catch (_) {}
+    }
+
     playShoot() {
       if (!this._canPlaySfx()) return;
-      const v = this._vol("shoot", 0.0);
-      if (v <= 0.001) return; // V3.0.0: Silent cannon fire by default -> ZERO audio mud!
+      const v = this._vol("shoot", 0.22);
+      if (v <= 0.001) return;
       const ms = performance.now();
-      if (ms - this.lastShootMs < 40) return;
+      if (ms - this.lastShootMs < 30) return;
       this.lastShootMs = ms;
-      this._playBuffer("shoot_toy", v, 1.0);
+      if (this._playBuffer("shoot_toy", v, 1.24 + Math.random() * 0.14)) return;
+      // Crisp WebAudio "슝/탁" fallback pluck
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(520, now);
+      osc.frequency.exponentialRampToValueAtTime(980, now + 0.045);
+      gain.gain.setValueAtTime(v * 0.45, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+      osc.connect(gain).connect(this.sfxGain);
+      osc.start(now);
+      osc.stop(now + 0.06);
     }
 
     playHitImpact(comboStep = 0) {
@@ -245,34 +275,67 @@
       this._playBuffer("hit_wood", v, 0.96 + Math.min(8, comboStep) * 0.03);
     }
 
-    // Crystal-clear 1-tap dry ASMR pop ("톡-톡-톡-팡!") with voice cap -> pure zen focus!
+    // Juicy viral ASMR pop ("팡/촥 — 따-다-다-닥!") with pitch escalation + warm combo harmonic shimmer!
     playPixelPop(comboStep = 0) {
       if (!this._canPlaySfx()) return;
       const ms = performance.now();
-      const minGap = this.juiceCfg.hitMinGapMs != null ? this.juiceCfg.hitMinGapMs : 20;
-      if (ms - this.lastPopMs < Math.max(16, minGap)) return;
+      const minGap = this.juiceCfg.hitMinGapMs != null ? this.juiceCfg.hitMinGapMs : 18;
+      if (ms - this.lastPopMs < Math.max(14, minGap)) return;
       this.lastPopMs = ms;
 
-      const v = this._vol("pop", 0.62);
-      const idx = Math.min(ASMR_POP_RATES.length - 1, Math.max(0, comboStep));
-      const rate = ASMR_POP_RATES[idx];
+      const v = this._vol("pop", 0.66);
+      const maxSteps = this.juiceCfg.hitMaxPitchSteps != null ? this.juiceCfg.hitMaxPitchSteps : 12;
+      const clampedStep = Math.min(maxSteps, Math.max(0, comboStep));
+      const idx = Math.min(ASMR_POP_RATES.length - 1, clampedStep);
+      const stepPitch = this.juiceCfg.hitPitchStep != null ? this.juiceCfg.hitPitchStep : 0.055;
+      const rate = 0.94 + clampedStep * stepPitch;
+      const gainBoost = Math.min(1.24, 1.0 + clampedStep * 0.022);
       this._haptic(this.juiceCfg.hapticHitMs != null ? this.juiceCfg.hapticHitMs : 7);
 
-      if (this._playBuffer("asmr_pop_clean", v, rate, 0, true)) return;
-      if (this._playBuffer("pop_jelly", v * 0.85, rate, 0, true)) return;
+      const played = this._playBuffer("asmr_pop_clean", v * gainBoost, rate, 0, true)
+        || this._playBuffer("pop_jelly", v * 0.85 * gainBoost, rate, 0, true);
 
-      // Fallback pure soft marimba sine
+      // Subtle ascending crystalline harmonic shimmer on 3+ combos (pure ASMR dopamine!)
+      const shimmerBase = this.juiceCfg.comboShimmerGain != null ? this.juiceCfg.comboShimmerGain : 0.16;
+      if (!played || (clampedStep >= 2 && shimmerBase > 0.001)) {
+        const now = this.ctx.currentTime;
+        const freq = PENTATONIC_HZ[idx];
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now);
+        const gPeak = played ? v * shimmerBase * Math.min(1.4, 0.7 + clampedStep * 0.08) : v * 0.38;
+        gain.gain.setValueAtTime(gPeak, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+        osc.connect(gain).connect(this.sfxGain);
+        osc.start(now);
+        osc.stop(now + 0.12);
+      }
+    }
+
+    // Sparkling "짠/반짝" reward chime when inner layer pops open!
+    playLayerReveal() {
+      if (!this._canPlaySfx()) return;
+      const v = this._vol("layerReveal", 0.44);
+      if (v <= 0.001) return;
+      const ms = performance.now();
+      const gap = this.juiceCfg.revealChimeMinGapMs != null ? this.juiceCfg.revealChimeMinGapMs : 180;
+      if (ms - this.lastRevealMs < gap) return;
+      this.lastRevealMs = ms;
       const now = this.ctx.currentTime;
-      const freq = PENTATONIC_HZ[idx];
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(freq, now);
-      gain.gain.setValueAtTime(v * 0.35, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
-      osc.connect(gain).connect(this.sfxGain);
-      osc.start(now);
-      osc.stop(now + 0.12);
+      [880, 1318.51].forEach((freq, i) => {
+        const t = now + i * 0.045;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(v * 0.24, t + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.19);
+        osc.connect(gain).connect(this.sfxGain);
+        osc.start(t);
+        osc.stop(t + 0.20);
+      });
     }
 
     playIceCrack() {
@@ -379,9 +442,27 @@
 
     playVictory() {
       if (!this._canPlaySfx()) return;
+      this.setDangerLevel(0);
       this._haptic(this.juiceCfg.hapticVictoryPattern || [18, 45, 28, 45, 42]);
-      this._duckBgm(2.0);
-      this._playBuffer("victory_fanfare", this._vol("victory", 0.62), 1.0);
+      this._duckBgm(2.2);
+      const v = this._vol("victory", 0.68);
+      this._playBuffer("victory_fanfare", v, 1.0);
+      // Warm lush Major-9th satisfaction chord layered cleanly under the fanfare!
+      const now = this.ctx.currentTime;
+      const chord = [523.25, 659.25, 783.99, 987.77, 1174.66]; // Cmaj9
+      chord.forEach((freq, i) => {
+        const t = now + i * 0.04;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(v * 0.14, t + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.85);
+        osc.connect(gain).connect(this.sfxGain);
+        osc.start(t);
+        osc.stop(t + 0.88);
+      });
     }
 
     getDebugStatus() {

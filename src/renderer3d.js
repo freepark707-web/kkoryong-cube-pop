@@ -614,11 +614,12 @@
         });
         pedGeo.rotateX(-Math.PI / 2);
         pedGeo.translate(0, -0.84, 0);
+        const usePastelPed = g.pedestalStyle === "pastel_ceramic";
         const pedMat = new THREE.MeshStandardMaterial({
-          map: this._makeWoodGrainTexture(),
-          color: 0xffffff,
-          roughness: 0.46,
-          metalness: 0.08,
+          map: usePastelPed ? null : this._makeWoodGrainTexture(),
+          color: usePastelPed ? 0xf8fafc : 0xffffff,
+          roughness: usePastelPed ? 0.36 : 0.46,
+          metalness: 0.04,
           envMapIntensity: 0.35,
         });
         const pedMesh = new THREE.Mesh(pedGeo, pedMat);
@@ -714,6 +715,32 @@
       if (this.pixelMeshes.instanceColor) this.pixelMeshes.instanceColor.needsUpdate = true;
       this.pixelMeshes.instanceMatrix.needsUpdate = true;
       this.worldGroup.add(this.pixelMeshes);
+
+      // 3-A. Instanced Soft Contact Shadows beneath EVERY 3D Cube (Plump Bouncy Tactile Depth!)
+      this.cubeShadowMeshes = null;
+      if (g.cubeContactShadows !== false) {
+        const shScale = (g.cubeSize || 0.72) * (g.cubeContactShadowScale != null ? g.cubeContactShadowScale : 1.12);
+        const shGeo = new THREE.PlaneGeometry(shScale, shScale);
+        shGeo.rotateX(-Math.PI / 2);
+        const shMat = new THREE.MeshBasicMaterial({
+          map: this._makeSoftShadowTexture(),
+          transparent: true,
+          opacity: g.cubeContactShadowOpacity != null ? g.cubeContactShadowOpacity : 0.44,
+          depthWrite: false,
+        });
+        this.cubeShadowMeshes = new THREE.InstancedMesh(shGeo, shMat, count);
+        this.cubeShadowMeshes.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+        state.pixels.forEach((px, idx) => {
+          const sc = px.gimmick === "boss" ? 1.24 : (px.exposed ? 1.04 : 0.90);
+          this.dummy.position.set(px.wx + 0.05, 0.032, px.wz + 0.07);
+          this.dummy.scale.set(sc, 1, sc);
+          this.dummy.rotation.set(0, 0, 0);
+          this.dummy.updateMatrix();
+          this.cubeShadowMeshes.setMatrixAt(idx, this.dummy.matrix);
+        });
+        this.cubeShadowMeshes.instanceMatrix.needsUpdate = true;
+        this.worldGroup.add(this.cubeShadowMeshes);
+      }
 
       // 3-B. Build 3D Gimmick Overlays (🧊 Ice, 🎁 Covered, 🔩 Steel, 🔑 Key, 🔒 Lock, 💣 Bomb, 🦠 Spread, 👑 Boss)
       for (const px of state.pixels) {
@@ -907,25 +934,30 @@
 
     _fitCameraToBoard() {
       if (!this.activeBoard) return;
+      const g = this.cfg.graphics || {};
       const w = this.canvas.clientWidth || 390;
       const h = this.canvas.clientHeight || 480;
       const aspect = Math.max(0.45, w / Math.max(1, h));
       this.camera.aspect = aspect;
       this.camera.updateProjectionMatrix();
 
-      const spanX = (this.activeBoard.trackHalfX + 1.45) * 2;
-      const spanZ = (this.activeBoard.trackHalfZ + 1.55) * 2;
+      const padX = g.cameraPadX != null ? g.cameraPadX : 0.68;
+      const padZ = g.cameraPadZ != null ? g.cameraPadZ : 0.72;
+      const fitZoom = g.cameraFitZoom != null ? g.cameraFitZoom : 0.85;
+      const minDist = g.cameraMinDist != null ? g.cameraMinDist : 10.6;
+      const spanX = (this.activeBoard.trackHalfX + padX) * 2;
+      const spanZ = (this.activeBoard.trackHalfZ + padZ) * 2;
       const fovRad = (this.camera.fov * Math.PI) / 180;
       const tanV = Math.tan(fovRad / 2);
       const tanH = tanV * aspect;
 
-      const distV = (spanZ * 0.56) / tanV;
-      const distH = (spanX * 0.54) / tanH;
-      const dist = Math.max(distV, distH, 13.5);
+      const distV = (spanZ * 0.56 * fitZoom) / tanV;
+      const distH = (spanX * 0.54 * fitZoom) / tanH;
+      const dist = Math.max(distV, distH, minDist);
 
-      // Clean high-angle 3/4 isometric studio view (shows BOTH 3D cube bevel height & full 4-dragon sprites!)
-      this.cameraBasePos.set(0, dist * 0.84, dist * 0.56);
-      this.cameraLookAt.set(0, 0.1, 0.35);
+      // Larger, centered high-angle 3/4 isometric studio view!
+      this.cameraBasePos.set(0, dist * 0.85, dist * 0.53);
+      this.cameraLookAt.set(0, g.cameraLookY != null ? g.cameraLookY : 0.08, g.cameraLookZ != null ? g.cameraLookZ : 0.14);
       this.camera.position.copy(this.cameraBasePos);
       this.camera.lookAt(this.cameraLookAt);
     }
@@ -1910,6 +1942,26 @@
         }
         if (dirtyMat) this.pixelMeshes.instanceMatrix.needsUpdate = true;
         if (dirtyCol && this.pixelMeshes.instanceColor) this.pixelMeshes.instanceColor.needsUpdate = true;
+
+        // 2-A. Sync Per-Cube Soft Contact Shadows whenever cubes squash, pop, or clear!
+        if (this.cubeShadowMeshes && dirtyMat) {
+          for (const px of state.pixels) {
+            const idx = this.pixelIndexMap.get(px.id);
+            if (idx == null) continue;
+            if (px.alive) {
+              const sc = px.gimmick === "boss" ? 1.24 : px.hitSquashTimer > 0 ? 1.26 : (px.exposed ? 1.04 : 0.90);
+              this.dummy.position.set(px.wx + 0.05, 0.032, px.wz + 0.07);
+              this.dummy.scale.set(sc, 1, sc);
+            } else {
+              this.dummy.position.set(px.wx, -5, px.wz);
+              this.dummy.scale.set(0, 0, 0);
+            }
+            this.dummy.rotation.set(0, 0, 0);
+            this.dummy.updateMatrix();
+            this.cubeShadowMeshes.setMatrixAt(idx, this.dummy.matrix);
+          }
+          this.cubeShadowMeshes.instanceMatrix.needsUpdate = true;
+        }
 
         // 2-B. Sync, Dynamically Create (e.g. Spread infection!), Update & Clean Up 3D Gimmick Overlays
         for (const px of state.pixels) {

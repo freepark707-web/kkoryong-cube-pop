@@ -42,17 +42,52 @@ html, body {
   box-shadow: 0 24px 70px rgba(0, 0, 0, 0.62), 0 0 0 1px rgba(255, 255, 255, 0.22);
   transition: background-image 0.45s ease;
 }
-/* CrazyLabs-Grade DSLR Photorealistic Sunlit World Backdrops! */
+/* V4.3.0 Low-Saturation Pastel Bokeh Studio Backdrops (Blocks POP 3x Sharper! Zero Busy Photo Noise!) */
 #game-shell[data-world="1"],
-#game-shell[data-world="2"]  { background-image: linear-gradient(180deg, rgba(15,23,42,0.22) 0%, rgba(15,23,42,0.02) 34%, rgba(15,23,42,0.12) 100%), url("assets/bg/bg_w1_garden_deck.jpg"); }
+#game-shell[data-world="2"] {
+  background-color: #dbeafe;
+  background-image:
+    radial-gradient(circle at 18% 16%, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0) 36%),
+    radial-gradient(circle at 84% 26%, rgba(186, 230, 253, 0.62) 0%, rgba(186, 230, 253, 0) 42%),
+    radial-gradient(circle at 75% 68%, rgba(254, 243, 199, 0.50) 0%, rgba(254, 243, 199, 0) 40%),
+    linear-gradient(180deg, #e0f2fe 0%, #eff6ff 48%, #e2e8f0 100%);
+}
 #game-shell[data-world="3"],
-#game-shell[data-world="4"]  { background-image: linear-gradient(180deg, rgba(15,23,42,0.18) 0%, rgba(15,23,42,0.02) 34%, rgba(15,23,42,0.12) 100%), url("assets/bg/bg_w3_ocean_dock.jpg"); }
+#game-shell[data-world="4"] {
+  background-color: #d1fae5;
+  background-image:
+    radial-gradient(circle at 22% 18%, rgba(255, 255, 255, 0.70) 0%, rgba(255, 255, 255, 0) 38%),
+    radial-gradient(circle at 82% 30%, rgba(167, 243, 208, 0.55) 0%, rgba(167, 243, 208, 0) 44%),
+    radial-gradient(circle at 24% 66%, rgba(186, 230, 253, 0.45) 0%, rgba(186, 230, 253, 0) 42%),
+    linear-gradient(180deg, #dcfce7 0%, #ecfdf5 48%, #d1fae5 100%);
+}
 #game-shell[data-world="5"],
-#game-shell[data-world="6"]  { background-image: linear-gradient(180deg, rgba(15,23,42,0.20) 0%, rgba(15,23,42,0.02) 34%, rgba(15,23,42,0.14) 100%), url("assets/bg/bg_w5_forest_table.jpg"); }
+#game-shell[data-world="6"] {
+  background-color: #ede9fe;
+  background-image:
+    radial-gradient(circle at 20% 16%, rgba(255, 255, 255, 0.68) 0%, rgba(255, 255, 255, 0) 38%),
+    radial-gradient(circle at 80% 24%, rgba(221, 214, 254, 0.60) 0%, rgba(221, 214, 254, 0) 44%),
+    radial-gradient(circle at 72% 66%, rgba(251, 207, 232, 0.42) 0%, rgba(251, 207, 232, 0) 40%),
+    linear-gradient(180deg, #ede9fe 0%, #f5f3ff 50%, #e0e7ff 100%);
+}
 #game-shell[data-world="7"],
-#game-shell[data-world="9"]  { background-image: linear-gradient(180deg, rgba(15,23,42,0.16) 0%, rgba(15,23,42,0.04) 34%, rgba(15,23,42,0.20) 100%), url("assets/bg/bg_w7_starry_rooftop.jpg"); }
-#game-shell[data-world="8"],
-#game-shell[data-world="10"] { background-image: linear-gradient(180deg, rgba(15,23,42,0.20) 0%, rgba(15,23,42,0.02) 34%, rgba(15,23,42,0.14) 100%), url("assets/bg/bg_w8_cafe_courtyard.jpg"); }
+#game-shell[data-world="8"] {
+  background-color: #fef3c7;
+  background-image:
+    radial-gradient(circle at 18% 18%, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0) 38%),
+    radial-gradient(circle at 84% 28%, rgba(254, 215, 170, 0.52) 0%, rgba(254, 215, 170, 0) 42%),
+    radial-gradient(circle at 28% 68%, rgba(253, 230, 138, 0.40) 0%, rgba(253, 230, 138, 0) 40%),
+    linear-gradient(180deg, #fef9c3 0%, #fffbeb 48%, #ffedd5 100%);
+}
+#game-shell[data-world="9"],
+#game-shell[data-world="10"] {
+  background-color: #1e293b;
+  background-image:
+    radial-gradient(circle at 20% 18%, rgba(129, 140, 248, 0.28) 0%, rgba(129, 140, 248, 0) 42%),
+    radial-gradient(circle at 82% 28%, rgba(56, 189, 248, 0.22) 0%, rgba(56, 189, 248, 0) 44%),
+    radial-gradient(circle at 50% 62%, rgba(244, 114, 182, 0.14) 0%, rgba(244, 114, 182, 0) 45%),
+    linear-gradient(180deg, #1e293b 0%, #273549 52%, #0f172a 100%);
+}
 
 @media (min-width: 520px) {
   #game-shell {
@@ -74,7 +109,7 @@ html, body {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: max(10px, env(safe-area-inset-top)) 12px 8px;
+  padding: max(7px, env(safe-area-inset-top)) 12px 4px;
   z-index: 15;
 }
 
@@ -139,9 +174,14 @@ html, body {
 #hud-progress-text {
   font-size: 11.5px;
   font-weight: 900;
+  color: #1e293b;
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.85);
+  min-width: 34px;
+}
+#game-shell[data-world="9"] #hud-progress-text,
+#game-shell[data-world="10"] #hud-progress-text {
   color: #ffffff;
   text-shadow: 0 1px 4px rgba(15, 23, 42, 0.85);
-  min-width: 34px;
 }
 
 .hud-right {
@@ -584,13 +624,13 @@ html, body {
   flex: 0 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 8px 10px max(10px, env(safe-area-inset-bottom));
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.86), rgba(248, 250, 252, 0.94));
+  gap: 6px;
+  padding: 6px 10px max(7px, env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.90), rgba(248, 250, 252, 0.96));
   backdrop-filter: blur(12px);
-  border-top: 2px solid rgba(255, 255, 255, 0.92);
-  border-radius: 24px 24px 0 0;
-  box-shadow: 0 -10px 30px rgba(15, 23, 42, 0.28);
+  border-top: 2px solid rgba(255, 255, 255, 0.94);
+  border-radius: 22px 22px 0 0;
+  box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.14);
   z-index: 16;
 }
 

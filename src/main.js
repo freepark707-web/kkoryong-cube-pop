@@ -166,6 +166,7 @@
       else if (name === "shoot") audio.playShoot();
       else if (name === "impact") audio.playHitImpact(arg || 0);
       else if (name === "pop") audio.playPixelPop(arg || 0);
+      else if (name === "layer_reveal") audio.playLayerReveal();
       else if (name === "ice_crack") audio.playIceCrack();
       else if (name === "cover_peel") audio.playCoverPeel();
       else if (name === "key_unlock") audio.playKeyUnlock();
@@ -335,6 +336,9 @@
     if (dangerVignette) {
       dangerVignette.classList.toggle("level-4", isDanger4);
       dangerVignette.classList.toggle("level-5", isDanger5);
+    }
+    if (typeof audio.setDangerLevel === "function") {
+      audio.setDangerLevel(isDanger5 ? 5 : isDanger4 ? 4 : 0);
     }
 
     const idleHint = s.idleHint || null;

@@ -367,10 +367,31 @@
       }
     }
 
+    _findFirstTrackDistForColor(color) {
+      const perim = this.board.perimeter;
+      const step = 0.36;
+      for (let d = 0.15; d < perim - 0.15; d += step) {
+        if (this._hasTargetAtTrackDist(color, d)) return d;
+      }
+      return -1;
+    }
+
     _spawnPodOnConveyor(unit, extraDelaySec = 0) {
       const gp = this.cfg.gameplay || {};
-      const baseEntry = gp.podEntrySec != null ? gp.podEntrySec : 0.10;
-      const pos = this.sampleTrack(0.15);
+      const baseEntry = gp.podEntrySec != null ? gp.podEntrySec : 0.05;
+      const perim = this.board.perimeter;
+      let startDist = 0.15;
+
+      // ★ Eliminate 2~3s 0% slow start: on an empty belt, snap-spawn right before the nearest matching block!
+      if (gp.instantSpawnNearTarget !== false && this.state.conveyorPods.length === 0 && extraDelaySec === 0) {
+        const hitDist = this._findFirstTrackDistForColor(unit.color);
+        if (hitDist >= 0) {
+          const lead = gp.instantSnapLeadDist != null ? gp.instantSnapLeadDist : 0.25;
+          startDist = ((hitDist - lead) % perim + perim) % perim;
+        }
+      }
+
+      const pos = this.sampleTrack(startDist);
       const pod = {
         id: this.nextEntityId++,
         unitId: unit.id,
@@ -378,7 +399,8 @@
         ammo: unit.ammo,
         maxAmmo: unit.maxAmmo,
         special: unit.special || null, // null | "pierce" | "aoe" | "blast"
-        dist: 0.15,
+        dist: startDist,
+        travelled: 0,
         x: pos.x,
         z: pos.z,
         entryX: pos.x,
@@ -388,7 +410,7 @@
         justLanded: false,
         edge: pos.edge,
         aimAngle: Math.atan2(pos.aimX, pos.aimZ),
-        fireCooldown: 0.02,
+        fireCooldown: 0.01,
         recoil: 0,
         bounce: 1.0,
         firingGlowTimer: 0,
@@ -549,8 +571,9 @@
     }
 
     _hasTargetAtTrackDist(color, dist) {
-      if (dist >= this.board.perimeter - 0.12) return false;
-      const pos = this.sampleTrack(dist);
+      const perim = this.board.perimeter;
+      const wrapped = ((dist % perim) + perim) % perim;
+      const pos = this.sampleTrack(wrapped);
       return !!this._findLineOfSightTarget({
         x: pos.x,
         z: pos.z,
@@ -562,11 +585,17 @@
     _podHasTargetNearby(pod) {
       if (pod.ammo <= 0) return false;
       if (this._findLineOfSightTarget(pod)) return true;
-      const lookAhead = this.cfg.gameplay.conveyorFastPassLookAhead != null
-        ? this.cfg.gameplay.conveyorFastPassLookAhead
-        : 1.55;
+      const perim = this.board.perimeter;
+      const remLap = Math.max(0, perim - 0.12 - (pod.travelled || 0));
+      const lookAhead = Math.min(
+        remLap,
+        this.cfg.gameplay.conveyorFastPassLookAhead != null
+          ? this.cfg.gameplay.conveyorFastPassLookAhead
+          : 0.85
+      );
+      if (lookAhead <= 0.05) return false;
       for (let s = 1; s <= 3; s++) {
-        const d = pod.dist + (lookAhead * s) / 3;
+        const d = (pod.dist + (lookAhead * s) / 3) % perim;
         if (this._hasTargetAtTrackDist(pod.color, d)) return true;
       }
       return false;
@@ -737,6 +766,7 @@
 
       const j = this.cfg.juice || {};
       const revealSec = j.outerRevealSec != null ? j.outerRevealSec : 0.28;
+      let revealedNow = 0;
       for (const px of this.state.pixels) {
         if (!px.alive) {
           px.exposed = false;
@@ -748,6 +778,7 @@
           px.revealTimer = revealSec;
           px.revealDur = revealSec;
           this.state.revealedCount += 1;
+          revealedNow += 1;
           const cCfg = this.cfg.colors[this._pixelActiveColor(px)];
           this._emit("onVfx", "pixel_reveal", {
             x: px.wx,
@@ -757,6 +788,9 @@
           });
         }
         px.exposed = nowExposed;
+      }
+      if (revealedNow > 0) {
+        this._emit("onSound", "layer_reveal");
       }
     }
 
@@ -1368,7 +1402,7 @@
 
         for (const other of this.state.conveyorPods) {
           if (other === pod || other.entryTimer > 0) continue;
-          const gapAhead = other.dist - pod.dist;
+          const gapAhead = ((other.dist - pod.dist) % perim + perim) % perim;
           if (gapAhead > 0 && gapAhead < minSp * 0.92) {
             targetMult = Math.min(targetMult, other.speedMult || 1.0);
           }
@@ -1378,7 +1412,9 @@
         pod.isFastPass = pod.speedMult > 1.25;
         if (pod.isFastPass) this.state.fastPassTicks += 1;
 
-        pod.dist += spd * pod.speedMult * step;
+        const deltaDist = spd * pod.speedMult * step;
+        pod.dist = (pod.dist + deltaDist) % perim;
+        pod.travelled = (pod.travelled || 0) + deltaDist;
         if (pod.recoil > 0) pod.recoil = Math.max(0, pod.recoil - step * 8.2);
         if (pod.bounce > 0) pod.bounce = Math.max(0, pod.bounce - step * 5.2);
         if (pod.firingGlowTimer > 0) pod.firingGlowTimer = Math.max(0, pod.firingGlowTimer - rawStep);
@@ -1409,7 +1445,7 @@
           continue;
         }
 
-        if (pod.dist >= perim - 0.12) {
+        if ((pod.travelled || 0) >= perim - 0.12) {
           this.state.conveyorPods.splice(i, 1);
           this._parkPodInWaitingSlot(pod);
           changed = true;

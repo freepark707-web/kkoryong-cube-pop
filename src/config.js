@@ -9,7 +9,7 @@
       title: "꼬룡이 큐브 팝 3D",
       titleEn: "Kkoryong Cube Pop 3D",
       studio: "ORCA LAB",
-      version: "4.2.0",
+      version: "4.3.0",
       defaultLang: "ko",
       adsEnabled: false,
     },
@@ -118,27 +118,29 @@
       },
     },
 
-    // 코어 컨베이어 & 슬롯 밸런스 (V4.2.0 쫀쫀한 페이스 · 빈 시간 제거 — 전부 config 제어!)
+    // 코어 컨베이어 & 슬롯 밸런스 (V4.3.0 즉시 타격 · 초고속 페이스 · 빈 시간 0 — 전부 config 제어!)
     gameplay: {
       conveyorMaxCapacity: 5,       // 컨베이어 동시 탑승 최대 수
-      conveyorSpeed: 15.6,          // ★ 월드 유닛/초 (타겟 구간 기본 속도 대폭 상향!)
+      conveyorSpeed: 17.2,          // ★ 월드 유닛/초 (타겟 구간 기본 속도 상향!)
       earlyStageBoostMaxStage: 5,   // ★ Lv.1~5 초반 스테이지 첫인상 쫀쫀 가속 구간
-      earlyStageSpeedMult: 1.24,    // ★ Lv.1~5 추가 속도 배율 (15.6 × 1.24 ≈ 19.3!)
-      podEntrySec: 0.10,            // 탑승 착지 대기시간 단축 (0.22 → 0.10초 즉시 가동!)
-      conveyorFastPassMult: 3.15,   // ★ 맞출 블록 없는 빈 구간 초고속 패스 배속 (멍 때림 0!)
-      conveyorFastPassLookAhead: 0.95, // 앞쪽 타겟 감지 거리 (직전까지 터보 유지!)
-      conveyorFastPassAccel: 28.0,  // 기본속도↔고속패스 즉각 가감속 비율
-      minPodSpacing: 1.75,          // 컨베이어 위 포드 간 쫀쫀한 간격
-      fireCooldownSec: 0.036,       // ★ "타다다닥!" 연사 발사 간격 (블록 건너뜀 0!)
-      projectileSpeed: 62.0,        // ★ 초고속 탄환 (쏘자마자 즉시 퍽!)
+      earlyStageSpeedMult: 1.26,    // ★ Lv.1~5 추가 속도 배율 (17.2 × 1.26 ≈ 21.7!)
+      podEntrySec: 0.05,            // ★ 탑승 착지 대기시간 최소화 (즉시 가동!)
+      instantSpawnNearTarget: true, // ★ 초반 슬로우 스타트 제거: 벨트 비었을 때 첫 타겟 직전에 즉시 스폰!
+      instantSnapLeadDist: 0.25,    // 첫 타겟 바로 앞 리드 거리(월드 유닛)
+      conveyorFastPassMult: 3.40,   // ★ 맞출 블록 없는 빈 구간 초고속 패스 배속 (멍 때림 0!)
+      conveyorFastPassLookAhead: 0.85, // 앞쪽 타겟 감지 거리 (직전까지 터보 유지!)
+      conveyorFastPassAccel: 32.0,  // 기본속도↔고속패스 즉각 가감속 비율
+      minPodSpacing: 1.65,          // 컨베이어 위 포드 간 쫀쫀한 간격
+      fireCooldownSec: 0.032,       // ★ "타다다닥!" 초고속 연사 간격 (블록 건너뜀 0!)
+      projectileSpeed: 68.0,        // ★ 초고속 탄환 (쏘자마자 즉시 팡!)
       baseWaitingSlots: 5,          // 기본 대기 슬롯 5칸
       maxWaitingSlots: 6,           // +1 슬롯 부스터 사용 시 6칸
       queueLanes: 4,                // 하단 대기열 4열
       comboWindowSec: 0.95,         // 연속 명중 음계 상승 유지 시간
-      idleHintEmptyBeltSec: 0.55,   // 벨트가 비었을 때 유도 대기(초)
-      idleHintBusyBeltSec: 2.20,    // 운행 중 손가락 멈춤 유도 대기(초)
+      idleHintEmptyBeltSec: 0.50,   // 벨트가 비었을 때 유도 대기(초)
+      idleHintBusyBeltSec: 2.00,    // 운행 중 손가락 멈춤 유도 대기(초)
       autoBoardEnabled: true,       // ★ 벨트가 비면 매칭되는 다음 조각 자동 탑승!
-      autoBoardDelaySec: 0.68,      // ★ 벨트 빈 후 자동 탑승 대기 간격(초)
+      autoBoardDelaySec: 0.55,      // ★ 벨트 빈 후 자동 탑승 대기 간격(초)
       autoBoardRequireFirstTapOnLv1: true, // Lv.1 첫 1탭 튜토는 유저가 직접 누르도록 보호!
       spoilerFreeFromStage: 4,      // Lv.4부터 정답 칩(🎯발사/🔒안쪽) 제거 → 진짜 두뇌 퍼즐!
       // 진행 체감 & 실시간 골드 보상 (깰 때마다 쑥쑥 차는 느낌!)
@@ -195,18 +197,18 @@
       bossHpPerStage: 2,            // 스테이지마다 +2 HP (Lv.100 = HP 28!)
     },
 
-    // 월드별 실사 DSLR 테이블탑 디오라마 배경 (CrazyLabs 스타일!)
-    worldBackgrounds: {
-      1: "assets/bg/bg_w1_garden_deck.jpg",
-      2: "assets/bg/bg_w1_garden_deck.jpg",
-      3: "assets/bg/bg_w3_ocean_dock.jpg",
-      4: "assets/bg/bg_w3_ocean_dock.jpg",
-      5: "assets/bg/bg_w5_forest_table.jpg",
-      6: "assets/bg/bg_w5_forest_table.jpg",
-      7: "assets/bg/bg_w7_starry_rooftop.jpg",
-      8: "assets/bg/bg_w8_cafe_courtyard.jpg",
-      9: "assets/bg/bg_w7_starry_rooftop.jpg",
-      10: "assets/bg/bg_w8_cafe_courtyard.jpg",
+    // V4.3.0 저채도 파스텔 보케 · 꼬룡이 마을 스튜디오 배경 (블록이 3배 또렷하게 튐!)
+    worldThemes: {
+      1:  "pastel_sky",
+      2:  "pastel_sky",
+      3:  "pastel_mint",
+      4:  "pastel_mint",
+      5:  "pastel_lavender",
+      6:  "pastel_lavender",
+      7:  "pastel_peach",
+      8:  "pastel_peach",
+      9:  "pastel_twilight",
+      10: "pastel_twilight",
     },
 
     // 수익화 부스터 3종 (코인 또는 보상형 광고로 발동)
@@ -235,41 +237,53 @@
       },
     },
 
-    // 3D 스튜디오 렌더링 파라미터
+    // 3D 스튜디오 렌더링 파라미터 (V4.3.0 보드 확대·중앙집중 + 블록 밑 부드러운 접촉 그림자!)
     graphics: {
       pixelRatioMax: 2.0,
       toneExposure: 0.82,
       cubeSize: 0.72,
       cubeGap: 0.78,
-      cubeHeight: 0.62,
+      cubeHeight: 0.64,
       cubeBevel: 0.08,
-      trackMargin: 1.58,
-      trackWidth: 1.52,
+      trackMargin: 1.48,
+      trackWidth: 1.46,
       cameraFov: 36,
+      cameraPadX: 1.05,             // ★ 좌우 벨트·코너 롤러 안 잘리면서 최대한 크게!
+      cameraPadZ: 1.02,             // ★ 상하 여백 축소 → 위아래 빈 공간 최소화!
+      cameraFitZoom: 0.93,          // ★ 보드 중앙 확대 계수 (4면 벨트 100% 노출 + 중앙 꽉 참!)
+      cameraMinDist: 11.8,          // ★ 초반 작은 보드도 시원하게 크게 보이도록!
+      cameraLookY: 0.08,
+      cameraLookZ: 0.14,
+      cubeContactShadows: true,     // ★ 블록 밑 부드러운 접촉 그림자 → 탱글한 입체감!
+      cubeContactShadowOpacity: 0.44,
+      cubeContactShadowScale: 1.12,
+      pedestalStyle: "pastel_ceramic", // 깨끗한 파스텔 세라믹 받침대 (블록 색감 강조!)
       maxShards: 260,
-      studioPedestal: true,         // 3D 토이 스튜디오 받침대 + 접지 그림자
-      boardGridOverlay: true,       // 3D 보드 내부 퍼즐 격자 홈 텍스처
-      conveyorLedCount: 16,         // 컨베이어 외곽 실시간 체이싱 LED 램프 수
-      cubeGlossTop: true,           // 3D 캔디/젤리 블록 상단 마이크로 하이라이트 텍스처
+      studioPedestal: true,
+      boardGridOverlay: true,
+      conveyorLedCount: 16,
+      cubeGlossTop: true,
     },
 
     // =========================================================================
     // V1.2.1 쾌감(Juice) 중앙 튜닝 설정 — 하드코딩 금지! 과하면 여기서 바로 조절
     // =========================================================================
     juice: {
-      // 1. 매 타격 쾌감 (블록 1개마다 작은 펀치 스쿼시 + 그 색 파편 2~3개 + 짧은 "퍽" & 피치 상승)
-      fireCooldownSec: 0.036,       // ★ "타다다닥!" 연사 간격 (config 동기화!)
-      hitSquashSec: 0.056,          // 블록 1개 맞을 때마다 확실히 보이는 작은 펀치 스쿼시(초)
-      hitPopSec: 0.048,             // 스쿼시 직후 팡! 터지는 시간(초)
+      // 1. 매 타격 쾌감 (블록 1개마다 작은 펀치 스쿼시 + 그 색 파편 2~3개 + 쫀득한 "팡/촥" & 피치 상승)
+      fireCooldownSec: 0.032,       // ★ "타다다닥!" 연사 간격 (config 동기화!)
+      hitSquashSec: 0.052,          // 블록 1개 맞을 때마다 확실히 보이는 작은 펀치 스쿼시(초)
+      hitPopSec: 0.044,             // 스쿼시 직후 팡! 터지는 시간(초)
       hitSquashScaleXZ: 1.38,       // 타격 시 가로 찌그러짐 펀치 배율
       hitSquashScaleY: 0.36,        // 타격 시 세로 납작 펀치 배율
-      hitFlashMix: 0.28,            // 과노출 방지: 절제된 틴트 (화면 허옇게 뜸 100% 금지!)
+      hitFlashMix: 0.26,            // 과노출 방지: 절제된 틴트 (화면 허옇게 뜸 100% 금지!)
       hitSparkCount: 3,             // 블록 맞을 때 그 색 파편 2~3개 톡!
       shatterCount: 3,              // 블록 깨질 때 그 색 파편 3개 톡!
       shatterSpeed: 3.9,            // 파편 확산 속도
-      hitPitchStep: 0.052,          // 연속 타격 시 "퍽" 피치 상승 폭 (따-다-닥 리듬감)
-      hitMaxPitchSteps: 11,         // 피치 상승 최대 단계
-      hitMinGapMs: 20,              // 빠른 연사에서도 매 타격음("퍽")이 씹히지 않는 최소 간격(ms)
+      hitPitchStep: 0.055,          // 연속 타격 시 "따-다-다-닥" 피치 상승 폭
+      hitMaxPitchSteps: 12,         // 피치 상승 최대 단계
+      hitMinGapMs: 18,              // 빠른 연사에서도 매 타격음이 씹히지 않는 최소 간격(ms)
+      revealChimeMinGapMs: 180,     // 레이어 열림 "짠/반짝" 보상음 최소 간격(ms)
+      comboShimmerGain: 0.16,       // 연쇄 3+ 올라갈수록 추가되는 따뜻한 하모닉 배음 볼륨!
       popStarChance: 0.55,          // 파괴 시 황금 별/코인 톡 튀어오를 확률 (콤보 시 추가 가산)
       popStarHeight: 2.35,          // 별/코인 튀어오르는 높이
       popStarDur: 0.62,             // 별/코인 체공 시간(초)
@@ -325,23 +339,24 @@
       hapticHitMs: 7,               // 블록 깨질 때 버블랩 미세 진동(ms)
       hapticLineClearMs: 22,        // 라인 클리어 묵직한 진동(ms)
       hapticVictoryPattern: [18, 45, 28, 45, 42],
-      maxSimultaneousPops: 5,       // 빠른 "타다다닥" 연사에도 씹히지 않고 귀 안 피곤한 Voice Cap!
+      maxSimultaneousPops: 6,       // 빠른 "타다다닥" 연사에도 씹히지 않는 ASMR Voice Cap!
       sfxVolumes: {
-        launch: 0.34,
-        boarding: 0.32,
-        shoot: 0.0,       // V3.0.0: 발사 잡음 제거! 맑은 블록 팝 1타에 집중!
-        impact: 0.0,      // V3.0.0: 3중 겹침 소음 제거! (얼음 크랙/파괴 1타만 명료하게!)
-        pop: 0.62,        // ★ 블록 1개마다 선명한 짧은 "퍽" (콤보별 부드러운 음계 상승)
-        iceCrack: 0.58,   // 🧊 얼음 갑옷 파삭! 깨짐음
-        keyUnlock: 0.66,  // 🔑 열쇠 자물쇠 해금 챠임
-        lineBoom: 0.52,   // 라인 클리어 묵직한 울림 (집중 안 깨는 절제된 레벨)
-        unitClear: 0.34,
-        slotPark: 0.28,
-        dangerBeep: 0.36, // 4/5, 5/5 긴박 경고음
-        oops: 0.44,       // 가볍고 귀여운 "앗~" 실패음
-        firework: 0.48,   // 승리 폭죽
-        victory: 0.62,    // 승리 팡파르
-        booster: 0.46,
+        launch: 0.38,
+        boarding: 0.34,
+        shoot: 0.22,      // ★ 리듬감 있는 짧은 "슝/탁" 발사음 (ASMR 그루브!)
+        impact: 0.0,      // 과한 3중 겹침 방지
+        pop: 0.66,        // ★ 쫀득한 "팡/촥" 메인 ASMR (연쇄 피치 상승!)
+        layerReveal: 0.44,// ★ 안쪽 레이어 열릴 때 "짠/반짝" 보상음!
+        iceCrack: 0.60,   // 🧊 얼음 갑옷 파삭! 깨짐음
+        keyUnlock: 0.68,  // 🔑 열쇠 자물쇠 해금 챠임
+        lineBoom: 0.58,   // 라인 클리어 쾌감 울림
+        unitClear: 0.38,
+        slotPark: 0.30,
+        dangerBeep: 0.40, // 4/5, 5/5 긴박 경고음
+        oops: 0.44,
+        firework: 0.50,
+        victory: 0.68,    // 승리 큰 만족 코드 + 팡파르!
+        booster: 0.48,
       },
     },
 
@@ -349,9 +364,11 @@
       enabled: true,
       bgmEnabled: true,
       sfxEnabled: true,
-      masterVolume: 0.78,
-      bgmVolume: 0.22,              // 집중력을 높이는 잔잔한 86 BPM 미니멀 펠트 피아노 앰비언트!
-      bgmDuckVolume: 0.07,          // 라인클리어/승리 시 BGM 자동 덕킹
+      masterVolume: 0.80,
+      bgmVolume: 0.17,              // ★ SFX가 주인공! 코지 BGM은 가볍고 낮게 깔림
+      bgmDuckVolume: 0.05,          // 라인클리어/승리 시 BGM 자동 덕킹
+      bgmDangerRate4: 1.06,         // ★ 슬롯 4칸 차면 BGM 살짝 조여서 긴장감!
+      bgmDangerRate5: 1.12,         // ★ 슬롯 5칸 위기 시 한 단계 더 조임!
       assets: {
         asmr_pop_clean: "assets/audio/asmr_pop_clean.mp3",
         ice_crack: "assets/audio/ice_crack.mp3",

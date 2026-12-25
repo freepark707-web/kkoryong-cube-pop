@@ -9,7 +9,7 @@
       title: "꼬룡이 큐브 팝 3D",
       titleEn: "Kkoryong Cube Pop 3D",
       studio: "ORCA LAB",
-      version: "4.3.1",
+      version: "4.3.2",
       defaultLang: "ko",
       adsEnabled: false,
     },
@@ -121,18 +121,18 @@
     // 코어 컨베이어 & 슬롯 밸런스 (V4.3.0 즉시 타격 · 초고속 페이스 · 빈 시간 0 — 전부 config 제어!)
     gameplay: {
       conveyorMaxCapacity: 5,       // 컨베이어 동시 탑승 최대 수
-      conveyorSpeed: 17.2,          // ★ 월드 유닛/초 (타겟 구간 기본 속도 상향!)
-      earlyStageBoostMaxStage: 5,   // ★ Lv.1~5 초반 스테이지 첫인상 쫀쫀 가속 구간
-      earlyStageSpeedMult: 1.26,    // ★ Lv.1~5 추가 속도 배율 (17.2 × 1.26 ≈ 21.7!)
-      podEntrySec: 0.05,            // ★ 탑승 착지 대기시간 최소화 (즉시 가동!)
-      instantSpawnNearTarget: true, // ★ 초반 슬로우 스타트 제거: 벨트 비었을 때 첫 타겟 직전에 즉시 스폰!
-      instantSnapLeadDist: 0.25,    // 첫 타겟 바로 앞 리드 거리(월드 유닛)
-      conveyorFastPassMult: 3.40,   // ★ 맞출 블록 없는 빈 구간 초고속 패스 배속 (멍 때림 0!)
-      conveyorFastPassLookAhead: 0.85, // 앞쪽 타겟 감지 거리 (직전까지 터보 유지!)
-      conveyorFastPassAccel: 32.0,  // 기본속도↔고속패스 즉각 가감속 비율
-      minPodSpacing: 1.65,          // 컨베이어 위 포드 간 쫀쫀한 간격
-      fireCooldownSec: 0.032,       // ★ "타다다닥!" 초고속 연사 간격 (블록 건너뜀 0!)
-      projectileSpeed: 68.0,        // ★ 초고속 탄환 (쏘자마자 즉시 팡!)
+      conveyorSpeed: 13.2,          // ★ 쾌적·쫀쫀한 밸런스 속도 (17.2 → 13.2)
+      earlyStageBoostMaxStage: 5,   // Lv.1~5 초반 스테이지 부드러운 가속 구간
+      earlyStageSpeedMult: 1.10,    // Lv.1~5 속도 배율 (13.2 × 1.10 = 14.52)
+      podEntrySec: 0.08,            // 탑승 착지 대기시간(초)
+      instantSpawnNearTarget: true, // 벨트 비었을 때 첫 타겟 직전에 즉시 스폰
+      instantSnapLeadDist: 0.30,    // 첫 타겟 바로 앞 리드 거리(월드 유닛)
+      conveyorFastPassMult: 2.35,   // 빈 구간 적당한 고속 패스 배속 (3.40 → 2.35)
+      conveyorFastPassLookAhead: 1.05, // 앞쪽 타겟 감지 거리
+      conveyorFastPassAccel: 22.0,  // 기본속도↔고속패스 부드러운 가감속 비율
+      minPodSpacing: 1.85,          // 컨베이어 위 포드 간 안전 간격
+      fireCooldownSec: 0.048,       // 리듬감 있는 "타-다-다-닥" 연사 간격
+      projectileSpeed: 52.0,        // 탄환이 눈으로 또렷하게 보이는 속도
       baseWaitingSlots: 5,          // 기본 대기 슬롯 5칸
       maxWaitingSlots: 6,           // +1 슬롯 부스터 사용 시 6칸
       queueLanes: 4,                // 하단 대기열 4열
@@ -270,7 +270,7 @@
     // =========================================================================
     juice: {
       // 1. 매 타격 쾌감 (블록 1개마다 작은 펀치 스쿼시 + 그 색 파편 2~3개 + 쫀득한 "팡/촥" & 피치 상승)
-      fireCooldownSec: 0.032,       // ★ "타다다닥!" 연사 간격 (config 동기화!)
+      fireCooldownSec: 0.048,       // "타-다-다-닥!" 리듬감 있는 연사 간격 (config 동기화!)
       hitSquashSec: 0.052,          // 블록 1개 맞을 때마다 확실히 보이는 작은 펀치 스쿼시(초)
       hitPopSec: 0.044,             // 스쿼시 직후 팡! 터지는 시간(초)
       hitSquashScaleXZ: 1.38,       // 타격 시 가로 찌그러짐 펀치 배율

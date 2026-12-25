@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>🐉 꼬룡이 큐브 팝 3D — ORCA LAB</title>
+  <meta name="description" content="꼬룡이 4형제와 함께하는 100스테이지 7단계 전략 3D 큐브 퍼즐! (ORCA LAB)" />
+  <meta name="theme-color" content="#0284c7" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://freepark707-web.github.io/kkoryong-cube-pop/" />
+  <meta property="og:title" content="🐉 꼬룡이 큐브 팝 3D — ORCA LAB" />
+  <meta property="og:description" content="100스테이지 7단계 전략 퍼즐 · 꼬룡이 4형제 출격! (얼음·강철·역방향벨트·폭탄·번짐·특수용·최종보스)" />
+  <meta property="og:image" content="https://freepark707-web.github.io/kkoryong-cube-pop/assets/og-banner.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="🐉 꼬룡이 큐브 팝 3D — ORCA LAB" />
+  <meta name="twitter:image" content="https://freepark707-web.github.io/kkoryong-cube-pop/assets/og-banner.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="./assets/kkoryong/kkoryong.png" />
+  <link rel="apple-touch-icon" href="./assets/kkoryong/kkoryong.png" />
+  <link rel="stylesheet" href="styles.css?v=4.1.0" />
+</head>
+<body>
+  <div id="app-backdrop">
+    <div id="game-shell">
+      <!-- Top Header HUD -->
+      <header id="top-hud">
+        <div class="hud-left">
+          <button id="btn-stages" class="stage-pill" title="스테이지 선택">
+            <span id="hud-stage-icon">🍩</span>
+            <span id="hud-stage-name">Lv.1 분홍 도넛</span>
+            <span class="pill-caret">▾</span>
+          </button>
+          <div class="progress-wrap" aria-label="청소 진행도">
+            <div class="progress-track"><div id="hud-progress-fill"></div></div>
+            <span id="hud-progress-text">0%</span>
+          </div>
+        </div>
+        <div class="hud-right">
+          <div class="coin-pill" title="보유 코인">
+            <span>🪙</span>
+            <span id="hud-coins">150</span>
+          </div>
+          <button id="btn-bgm" class="circle-btn" title="배경음 켜기/끄기">🎵</button>
+          <button id="btn-mute" class="circle-btn" title="효과음 켜기/끄기">🔊</button>
+          <button id="btn-restart" class="circle-btn" title="다시 시작">🔄</button>
+        </div>
+      </header>
+
+      <!-- Main 3D Studio Viewport -->
+      <main id="stage-viewport">
+        <canvas id="game-canvas"></canvas>
+
+        <!-- Near-Failure Tension Edge Vignette (4/5 & 5/5 slots only, NEVER whiteout!) -->
+        <div id="danger-vignette" aria-hidden="true"></div>
+
+        <!-- Instant 1-Line Visual Rule Hint (Tutorial Lv.1~3 only) -->
+        <div id="rule-banner">✨ <strong>밝은 바깥 블록</strong>부터 깨면 안쪽이 열려요!</div>
+
+        <!-- Active Strategy Gimmick Tag Pill (Lv.6+) -->
+        <div id="gimmick-pill" class="hidden"></div>
+
+        <!-- Dynamic Chain Combo Indicator ("3연쇄!", "8연쇄!!") -->
+        <div id="combo-pill" class="hidden">🔥 <span id="combo-num">0</span>연쇄!</div>
+
+        <!-- Line Clear Juice Banner -->
+        <div id="line-clear-banner" class="hidden">⚡ 라인 클리어!!</div>
+
+        <!-- Victory Finale Shorts-Thumbnail Banner (shows during 4-Dragon Dance + 3D Fireworks!) -->
+        <div id="victory-banner" class="hidden">
+          <div class="vic-banner-title">🎉 100% 클리어!!</div>
+          <div id="victory-banner-reward" class="vic-banner-reward">+55 🪙</div>
+        </div>
+
+        <div id="toast-msg" class="hidden"></div>
+      </main>
+
+      <!-- Control Deck (Waiting Slots + 4-Lane Launch Queue + Boosters) -->
+      <section id="control-deck" aria-label="조작 영역">
+        <!-- 5 Waiting Slots Strip -->
+        <div class="slots-header">
+          <span class="slots-title">🅿️ 대기 슬롯 <small class="slots-rule">(5칸 차면 실패!)</small></span>
+          <span id="slots-status" class="slots-status">0 / 5</span>
+        </div>
+        <div id="waiting-slots" class="waiting-slots"></div>
+
+        <!-- 4-Lane Character Launch Queue -->
+        <div class="queue-header">
+          <span class="slots-title">🚀 출격 대기열 <small class="queue-sub">(탭하면 벨트에 탑승 · 숫자는 발사 횟수)</small></span>
+        </div>
+        <div id="queue-grid" class="queue-grid"></div>
+
+        <!-- Interactive First-Time Finger Onboarding Guide Bubble -->
+        <div id="onboard-bubble" class="hidden" aria-live="polite"></div>
+
+        <!-- Booster Bar -->
+        <div id="booster-bar" class="booster-bar">
+          <button id="btn-boost-slot" class="booster-btn" data-booster="extra_slot">
+            <span class="b-ico">🔓</span>
+            <span class="b-name">+1 슬롯</span>
+            <span class="b-cost">🪙 80</span>
+          </button>
+          <button id="btn-boost-bomb" class="booster-btn" data-booster="color_bomb">
+            <span class="b-ico">💣</span>
+            <span class="b-name">컬러 폭탄</span>
+            <span class="b-cost">🪙 100</span>
+          </button>
+          <button id="btn-boost-shuffle" class="booster-btn" data-booster="shuffle">
+            <span class="b-ico">🔀</span>
+            <span class="b-name">대기열 섞기</span>
+            <span class="b-cost">🪙 60</span>
+          </button>
+        </div>
+
+        <!-- Subtle Official ORCA LAB Studio Brand Strip -->
+        <div id="brand-footer-stamp" class="brand-footer-stamp">
+          <img src="assets/orca-lab-logo.svg" alt="ORCA LAB" class="brand-mini-logo" />
+          <span class="brand-footer-title">꼬룡이 큐브 팝 3D</span>
+        </div>
+      </section>
+
+      <!-- Official ORCA LAB × Kkoryong Cube Pop 3D Title Splash Overlay -->
+      <div id="brand-splash" class="modal-backdrop splash-backdrop">
+        <div class="splash-card">
+          <img src="assets/orca-lab-logo.svg" alt="ORCA LAB" class="splash-studio-logo" />
+          <h1 class="splash-title">꼬룡이 큐브 팝 3D</h1>
+          <p class="splash-sub">KKORYONG CUBE POP 3D</p>
+          <div class="splash-dragons">
+            <img src="assets/kkoryong/kkoryong.png" alt="꼬룡이" />
+            <img src="assets/kkoryong/gwiryeong.png" alt="귀룡이" />
+            <img src="assets/kkoryong/naryong.png" alt="나룡이" />
+            <img src="assets/kkoryong/ttungryong.png" alt="뚱룡이" />
+          </div>
+          <div class="splash-chips">
+            <span>🗺️ 100 스테이지</span>
+            <span>🧩 7단계 전략 기믹</span>
+            <span>✨ 노광고 무료</span>
+          </div>
+          <button id="btn-start-play" class="cta-btn primary-cta splash-play-btn">▶ 게임 시작!</button>
+        </div>
+      </div>
+
+      <!-- Stage Selector Modal (100 Stages across 10 Worlds!) -->
+      <div id="stage-modal" class="modal-backdrop hidden">
+        <div class="modal-card stage-modal-card">
+          <div class="modal-head">
+            <h2>🗺️ 100 스테이지 월드</h2>
+            <button id="btn-close-stages" class="close-x">✕</button>
+          </div>
+          <p id="stage-progress-sub" class="modal-sub">클리어 0 / 100 · 월드 1 베이커리 입문</p>
+          <div id="world-tabs" class="world-tabs" role="tablist"></div>
+          <div id="stage-list-grid" class="stage-list-grid"></div>
+        </div>
+      </div>
+
+      <!-- Victory Modal -->
+      <div id="victory-modal" class="modal-backdrop hidden">
+        <div class="modal-card celebration">
+          <div class="vic-badge">🎉 100% 클리어!</div>
+          <div id="vic-icon" class="vic-icon">🍩</div>
+          <h2 id="vic-title">분홍 도넛 완성!</h2>
+          <p id="vic-sub" class="modal-sub">꼬룡이 4형제가 완벽하게 청소했습니다!</p>
+          <div class="vic-reward-box">
+            <span>획득 보상</span>
+            <strong id="vic-coins">+55 🪙</strong>
+          </div>
+          <div class="modal-actions">
+            <button id="btn-next-stage" class="cta-btn primary-cta">➡️ 다음 스테이지!</button>
+            <button id="btn-replay-vic" class="cta-btn ghost-cta">🔁 다시 하기</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rescue (Slot Full / Threat) Modal — Ad-Free Clean Edition -->
+      <div id="rescue-modal" class="modal-backdrop hidden">
+        <div class="modal-card oops">
+          <div class="vic-badge oops-badge">😅 앗! 한 끗 차이예요!</div>
+          <h2>앗! 여기서 잠깐 멈췄어요!</h2>
+          <p id="rescue-sub" class="modal-sub">조금만 더 깨면 완성! 코인으로 이어하거나 다시 도전해 볼까요?</p>
+          <div class="modal-actions">
+            <button id="btn-rescue-retry" class="cta-btn primary-cta">🔄 바로 다시 도전!</button>
+            <button id="btn-rescue-coin-slot" class="cta-btn ad-cta">🔓 +1 슬롯 열고 이어하기 (🪙 80)</button>
+            <button id="btn-rescue-coin-bomb" class="cta-btn ghost-cta">💣 컬러 폭탄으로 뚫기 (🪙 100)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="vendor/three.min.js"></script>
+  <script src="src/sprites_data.js?v=1.0.0"></script>
+  <script src="src/config.js?v=4.1.0"></script>
+  <script src="src/stages.js?v=4.1.0"></script>
+  <script src="src/audio.js?v=4.1.0"></script>
+  <script src="src/monetization.js?v=1.0.1"></script>
+  <script src="src/engine.js?v=4.1.0"></script>
+  <script src="src/renderer3d.js?v=4.1.0"></script>
+  <script src="src/main.js?v=4.1.0"></script>
+</body>
+</html>

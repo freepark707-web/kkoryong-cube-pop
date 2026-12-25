@@ -1,0 +1,17 @@
+{
+  "name": "꼬룡이 큐브 팝 3D — ORCA LAB",
+  "short_name": "꼬룡이 큐브 팝",
+  "description": "꼬룡이 4형제와 함께하는 100스테이지 7단계 3D 전략 큐브 퍼즐! (ORCA LAB)",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#0284c7",
+  "icons": [
+    {
+      "src": "./assets/kkoryong/kkoryong.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

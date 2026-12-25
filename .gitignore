@@ -1,0 +1,6 @@
+_backups/
+assets/audio/puzzle_bgm.mp3
+assets/audio/puzzle_bgm_2.mp3
+*.log
+.DS_Store
+Thumbs.db

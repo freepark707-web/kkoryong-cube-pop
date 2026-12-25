@@ -9,7 +9,7 @@
       title: "꼬룡이 큐브 팝 3D",
       titleEn: "Kkoryong Cube Pop 3D",
       studio: "ORCA LAB",
-      version: "4.3.0",
+      version: "4.3.1",
       defaultLang: "ko",
       adsEnabled: false,
     },
@@ -139,7 +139,7 @@
       comboWindowSec: 0.95,         // 연속 명중 음계 상승 유지 시간
       idleHintEmptyBeltSec: 0.50,   // 벨트가 비었을 때 유도 대기(초)
       idleHintBusyBeltSec: 2.00,    // 운행 중 손가락 멈춤 유도 대기(초)
-      autoBoardEnabled: true,       // ★ 벨트가 비면 매칭되는 다음 조각 자동 탑승!
+      autoBoardEnabled: false,      // ★ OFF: 유저가 직접 탭할 때만 출격! (자동 진행 금지)
       autoBoardDelaySec: 0.55,      // ★ 벨트 빈 후 자동 탑승 대기 간격(초)
       autoBoardRequireFirstTapOnLv1: true, // Lv.1 첫 1탭 튜토는 유저가 직접 누르도록 보호!
       spoilerFreeFromStage: 4,      // Lv.4부터 정답 칩(🎯발사/🔒안쪽) 제거 → 진짜 두뇌 퍼즐!
